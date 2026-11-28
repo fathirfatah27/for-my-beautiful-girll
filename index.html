@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blue Lily | Just The Way You Are</title>
+
+<style>
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #020611;
+  font-family: Georgia, serif;
+  color: white;
+}
+
+#gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* BACKGROUND */
+.background {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #102746 0%, #050d1c 48%, #000 100%);
+  z-index: 0;
+}
+
+/* TITLE */
+.header {
+  position: fixed;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  text-align: center;
+  width: 90%;
+  pointer-events: none;
+}
+
+.header h1 {
+  font-size: clamp(23px, 4vw, 38px);
+  font-weight: normal;
+  font-style: italic;
+  letter-spacing: 3px;
+  color: #c5e4ff;
+  text-shadow: 0 0 20px #4b9bff;
+  margin: 0;
+}
+
+.header p {
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: #89b9e8;
+  margin-top: 9px;
+}
+
+/* POLAROID (4 foto mengambang) */
+.polaroid {
+  position: fixed;
+  width: clamp(100px, 15vw, 165px);
+  padding: 7px 7px 23px;
+  background: #f4f1e9;
+  box-shadow: 0 5px 25px #0009, 0 0 18px #8ccaff33;
+  z-index: 4;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 1.6s ease, transform .5s ease;
+  animation: float 5s ease-in-out infinite;
+}
+
+.polaroid img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+  background: #dce8f3;
+}
+
+.polaroid span {
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: #27364a;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.polaroid.show { opacity: 1; }
+
+.polaroid:hover {
+  z-index: 8;
+  transform: scale(1.12) rotate(0deg) !important;
+}
+
+.p1 { left: 6%;  top: 14%;    transform: rotate(-10deg); }
+.p2 { right: 6%; top: 14%;    transform: rotate(9deg);  animation-delay: 1s; animation-duration: 5.6s; }
+.p3 { left: 9%;  bottom: 10%; transform: rotate(8deg);  animation-delay: 2s; animation-duration: 6.2s; }
+.p4 { right: 9%; bottom: 10%; transform: rotate(-8deg); animation-delay: 1.5s; animation-duration: 5.2s; }
+
+.remove-photo {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: #173d63;
+  color: #fff;
+  font-size: 15px;
+  line-height: 22px;
+  padding: 0;
+  cursor: pointer;
+  display: none;
+  box-shadow: 0 2px 8px #0008;
+}
+
+.replace-photo {
+  position: absolute;
+  top: -9px;
+  right: 18px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: #2a6aa8;
+  color: #fff;
+  font-size: 12px;
+  line-height: 22px;
+  padding: 0;
+  cursor: pointer;
+  display: none;
+  box-shadow: 0 2px 8px #0008;
+}
+
+.polaroid.has-photo:hover .remove-photo,
+.polaroid.has-photo:hover .replace-photo { display: block; }
+
+@keyframes float {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -16px; }
+}
+
+/* CENTER MESSAGE */
+.message {
+  position: fixed;
+  left: 50%;
+  bottom: 105px;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 5;
+  width: 90%;
+  pointer-events: none;
+}
+
+.message h2 {
+  color: #d0e9ff;
+  font-size: clamp(17px, 3vw, 24px);
+  font-weight: normal;
+  font-style: italic;
+  text-shadow: 0 0 15px #6bbaff;
+}
+
+.message p {
+  color: #9dbbd9;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+/* MUSIC PLAYER */
+.player {
+  position: fixed;
+  z-index: 10;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(340px, 90%);
+  padding: 13px 16px;
+  border: 1px solid #5b91c455;
+  border-radius: 18px;
+  background: #0b1929dd;
+  backdrop-filter: blur(15px);
+  box-shadow: 0 0 30px #438bca22;
+}
+
+.song { display: flex; align-items: center; gap: 12px; }
+
+.song-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #234d7c, #9bcfff);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+
+.song-info { flex: 1; min-width: 0; }
+
+.song-info strong {
+  display: block;
+  font-size: 12px;
+  color: #e1efff;
+  font-weight: normal;
+}
+
+.song-info small {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #9ab8d9;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 12px;
+}
+
+.controls button, .upload-button {
+  border: 0;
+  background: transparent;
+  color: #c6e5ff;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.controls button:hover { color: white; }
+
+#volume { width: 65px; accent-color: #83c5ff; }
+
+#progress {
+  width: 100%;
+  height: 3px;
+  accent-color: #8dcaff;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.time {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: #9ab8d9;
+}
+
+.uploads {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 15;
+  display: flex;
+  gap: 7px;
+}
+
+.upload-button {
+  padding: 8px 10px;
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  border: 1px solid #6d9ecb66;
+  border-radius: 20px;
+  background: #0b1929dd;
+}
+
+.upload-button:hover { background: #234d7c; }
+
+input[type=file] { display: none; }
+
+/* START SCREEN */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle, #142e4d, #020611 75%);
+  transition: opacity 1.2s;
+}
+
+.intro-content { text-align: center; padding: 25px; }
+
+.intro-content h1 {
+  font-size: clamp(30px, 7vw, 55px);
+  font-style: italic;
+  font-weight: normal;
+  color: #d5eaff;
+  text-shadow: 0 0 25px #70baff;
+}
+
+.intro-content p {
+  color: #a5c5e8;
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-bottom: 30px;
+}
+
+#startButton {
+  border: 1px solid #9acaff;
+  border-radius: 30px;
+  padding: 13px 30px;
+  color: white;
+  background: #173d63;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: 0 0 20px #559fe966;
+}
+
+#startButton:hover { background: #28649b; }
+
+/* MOBILE */
+@media(max-width:600px) {
+  .p1 { left: 2%;  top: 22%; }
+  .p2 { right: 2%; top: 22%; }
+  .p3 { left: 3%;  bottom: 25%; }
+  .p4 { right: 3%; bottom: 25%; }
+
+  .polaroid { width: 95px; padding: 5px 5px 19px; }
+  .polaroid span { font-size: 8px; }
+  .header { top: 65px; }
+  .message { bottom: 155px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background"></div>
+<canvas id="gl"></canvas>
+
+<div class="header">
+  <h1>Blue Lily</h1>
+  <p>A LITTLE WORLD FOR YOU</p>
+</div>
+
+<!-- 4 POLAROID MENGAMBANG -->
+<div class="polaroid p1"><img alt="Memory 1"><span>Beautiful Memory</span></div>
+<div class="polaroid p2"><img alt="Memory 2"><span>Our Moments</span></div>
+<div class="polaroid p3"><img alt="Memory 3"><span>Forever Remember</span></div>
+<div class="polaroid p4"><img alt="Memory 4"><span>Just You</span></div>
+
+<div class="message">
+  <h2>You're amazing, just the way you are.</h2>
+  <p>EVERY LITTLE THING ABOUT YOU IS SPECIAL</p>
+</div>
+
+<!-- UPLOAD BUTTONS -->
+<div class="uploads">
+  <label class="upload-button" for="photoInput">+ PHOTOS</label>
+  <input id="photoInput" type="file" accept="image/*" multiple>
+
+  <label class="upload-button" for="musicInput">+ MUSIC</label>
+  <input id="musicInput" type="file" accept="audio/*">
+</div>
+
+<!-- MUSIC -->
+<audio id="audio" preload="metadata" loop></audio>
+
+<div class="player">
+  <div class="song">
+    <div class="song-icon">♫</div>
+    <div class="song-info">
+      <strong id="songTitle">Just The Way You Are</strong>
+      <small id="songArtist">Bruno Mars · Your special song</small>
+    </div>
+    <button class="upload-button" id="playButton">▶</button>
+  </div>
+
+  <input type="range" id="progress" min="0" max="100" value="0">
+
+  <div class="time">
+    <span id="currentTime">0:00</span>
+    <span id="duration">0:00</span>
+  </div>
+
+  <div class="controls">
+    <button id="backButton">↺</button>
+    <button id="mainPlay">▶</button>
+    <button id="forwardButton">↻</button>
+    <span style="flex:1"></span>
+    <span style="font-size:11px">VOL</span>
+    <input type="range" id="volume" min="0" max="1" step="0.01" value="0.7">
+  </div>
+</div>
+
+<!-- INTRO -->
+<div id="intro">
+  <div class="intro-content">
+    <h1>For You</h1>
+    <p>A FLOWER, A SONG, AND A LITTLE MEMORY</p>
+    <button id="startButton">OPEN MY LITTLE WORLD ♡</button>
+  </div>
+</div>
+
+<script>
+/* =================================
+   PHOTO: 4 POLAROID SELALU TAMPIL
+================================= */
+
+const photoInput = document.getElementById('photoInput');
+const polaroids = [...document.querySelectorAll('.polaroid')];
+
+/* gambar placeholder biru (dipakai sebelum foto di-upload) */
+const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#2a5a92"/>
+        <stop offset="1" stop-color="#9bcfff"/>
+      </linearGradient>
+    </defs>
+    <rect width="200" height="200" fill="url(#g)"/>
+    <g fill="none" stroke="#eaf5ff" stroke-width="3" stroke-linecap="round" opacity=".9">
+      <rect x="62" y="74" width="76" height="56" rx="8"/>
+      <circle cx="100" cy="102" r="14"/>
+      <path d="M76 74l6-10h36l6 10"/>
+    </g>
+    <text x="100" y="158" fill="#eaf5ff" font-family="Georgia,serif" font-size="13"
+          text-anchor="middle" letter-spacing="2" opacity=".9">ADD PHOTO</text>
+  </svg>`
+);
+
+/* ===== FOTO & LAGU BAWAAN =====
+   Taruh file di repo dengan nama dan folder persis seperti ini.
+   Kalau file tidak ada, otomatis tampil placeholder / pemilih file. */
+const DEFAULT_PHOTOS = [
+  'photos/1.jpg',
+  'photos/2.jpg',
+  'photos/3.jpg',
+  'photos/4.jpg'
+];
+const DEFAULT_MUSIC = 'music/song.mp3';
+const DEFAULT_TITLE = 'Just The Way You Are';
+const DEFAULT_ARTIST = 'Bruno Mars · Your special song';
+
+const slotURLs = [null, null, null, null];
+let targetSlot = null;   /* slot yang diklik, null = tombol + PHOTOS */
+
+/* kembalikan slot ke foto bawaan (atau placeholder kalau file bawaan tidak ada) */
+function resetPolaroid(card, i) {
+  const img = card.querySelector('img');
+
+  if (slotURLs[i]) {
+    URL.revokeObjectURL(slotURLs[i]);
+    slotURLs[i] = null;
+  }
+
+  img.dataset.custom = '0';
+  card.classList.remove('has-photo');
+
+  img.onload = () => {
+    if (img.src.startsWith('data:image/svg')) return;
+    img.dataset.custom = '1';
+    card.classList.add('has-photo');
+  };
+
+  img.onerror = () => {
+    img.onerror = null;
+    img.dataset.custom = '0';
+    card.classList.remove('has-photo');
+    img.src = PLACEHOLDER;
+  };
+
+  img.src = DEFAULT_PHOTOS[i];
+}
+
+/* ganti slot dengan foto yang di-upload */
+function setPhoto(i, file) {
+  const card = polaroids[i];
+  const img = card.querySelector('img');
+
+  if (slotURLs[i]) URL.revokeObjectURL(slotURLs[i]);
+
+  slotURLs[i] = URL.createObjectURL(file);
+  img.onerror = null;
+  img.src = slotURLs[i];
+  img.dataset.custom = '1';
+  card.classList.add('has-photo');
+}
+
+polaroids.forEach((card, i) => {
+  resetPolaroid(card, i);
+
+  /* tombol ✎ = ganti foto slot ini */
+  const rp = document.createElement('button');
+  rp.className = 'replace-photo';
+  rp.type = 'button';
+  rp.textContent = '✎';
+  rp.title = 'Ganti foto';
+  rp.addEventListener('click', ev => {
+    ev.stopPropagation();
+    targetSlot = i;
+    photoInput.click();
+  });
+  card.appendChild(rp);
+
+  /* tombol × = kembalikan ke foto awal */
+  const rm = document.createElement('button');
+  rm.className = 'remove-photo';
+  rm.type = 'button';
+  rm.textContent = '×';
+  rm.title = 'Kembalikan foto awal';
+  rm.addEventListener('click', ev => {
+    ev.stopPropagation();
+    resetPolaroid(card, i);
+  });
+  card.appendChild(rm);
+});
+
+/* tombol + PHOTOS: isi slot kosong dulu */
+document.querySelector('label[for="photoInput"]').addEventListener('click', () => {
+  targetSlot = null;
+});
+
+photoInput.addEventListener('change', e => {
+  const files = [...e.target.files].filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+
+  /* urutan slot yang akan diisi */
+  const empty = polaroids.map((_, i) => i).filter(i => polaroids[i].querySelector('img').dataset.custom !== '1');
+  const all = polaroids.map((_, i) => i);
+  let order;
+
+  if (targetSlot !== null) {
+    /* mulai dari slot yang diklik, lalu slot kosong lain */
+    order = [targetSlot, ...empty.filter(i => i !== targetSlot)];
+  } else {
+    /* slot kosong dulu, kalau sudah penuh timpa dari slot pertama */
+    order = [...empty, ...all.filter(i => !empty.includes(i))];
+  }
+
+  files.slice(0, 4).forEach((file, k) => {
+    if (order[k] !== undefined) setPhoto(order[k], file);
+  });
+
+  targetSlot = null;
+  photoInput.value = '';
+});
+
+/* klik polaroid: kalau masih placeholder -> pilih foto, kalau sudah ada foto -> perbesar */
+polaroids.forEach((card, idx) => {
+  card.addEventListener('click', () => {
+    const img = card.querySelector('img');
+
+    if (img.dataset.custom !== '1') {
+      targetSlot = idx;
+      photoInput.click();
+      return;
+    }
+
+    const overlay = document.createElement('div');
+    overlay.style.cssText = `
+      position:fixed; inset:0; z-index:30; background:#000e;
+      display:grid; place-items:center; cursor:zoom-out; padding:25px;
+    `;
+
+    const enlarged = document.createElement('img');
+    enlarged.src = img.src;
+    enlarged.style.cssText = `
+      max-width:90%; max-height:85%; object-fit:contain;
+      border:10px solid #f4f1e9; border-bottom:35px solid #f4f1e9;
+      box-shadow:0 0 40px #77baff55;
+    `;
+
+    overlay.appendChild(enlarged);
+    overlay.addEventListener('click', () => overlay.remove());
+    document.body.appendChild(overlay);
+  });
+});
+
+/* =================================
+   MUSIC PLAYER
+================================= */
+
+const audio = document.getElementById('audio');
+const musicInput = document.getElementById('musicInput');
+const mainPlay = document.getElementById('mainPlay');
+const playButton = document.getElementById('playButton');
+const progress = document.getElementById('progress');
+const volume = document.getElementById('volume');
+
+let musicURL = null;
+let defaultMusicActive = true;
+audio.volume = 0.7;
+
+/* lagu bawaan dari repo; kalau file tidak ada, tombol play akan membuka pemilih file */
+audio.src = DEFAULT_MUSIC;
+document.getElementById('songTitle').textContent = DEFAULT_TITLE;
+document.getElementById('songArtist').textContent = DEFAULT_ARTIST;
+
+audio.addEventListener('error', () => {
+  if (!defaultMusicActive) return;
+  defaultMusicActive = false;
+  audio.removeAttribute('src');
+  audio.load();
+});
+
+musicInput.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (musicURL) URL.revokeObjectURL(musicURL);
+
+  defaultMusicActive = false;
+  musicURL = URL.createObjectURL(file);
+  audio.src = musicURL;
+  audio.load();
+
+  document.getElementById('songTitle').textContent = file.name.replace(/\.[^/.]+$/, '');
+  document.getElementById('songArtist').textContent = 'Your uploaded music';
+
+  audio.play().then(updatePlayButtons).catch(updatePlayButtons);
+});
+
+function updatePlayButtons() {
+  const playing = !audio.paused;
+  mainPlay.textContent = playing ? 'Ⅱ' : '▶';
+  playButton.textContent = playing ? 'Ⅱ' : '▶';
+}
+
+async function toggleMusic() {
+  if (!audio.src) { musicInput.click(); return; }
+
+  if (audio.paused) {
+    try { await audio.play(); }
+    catch (err) { console.log('Playback could not start:', err); }
+  } else {
+    audio.pause();
+  }
+  updatePlayButtons();
+}
+
+mainPlay.addEventListener('click', toggleMusic);
+playButton.addEventListener('click', toggleMusic);
+
+document.getElementById('backButton').addEventListener('click', () => {
+  if (audio.src) audio.currentTime = Math.max(0, audio.currentTime - 10);
+});
+
+document.getElementById('forwardButton').addEventListener('click', () => {
+  if (audio.src && Number.isFinite(audio.duration)) {
+    audio.currentTime = Math.min(audio.duration, audio.currentTime + 10);
+  }
+});
+
+volume.addEventListener('input', () => { audio.volume = Number(volume.value); });
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return '0:00';
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+audio.addEventListener('timeupdate', () => {
+  if (Number.isFinite(audio.duration) && audio.duration > 0) {
+    progress.value = audio.currentTime / audio.duration * 100;
+  }
+  document.getElementById('currentTime').textContent = formatTime(audio.currentTime);
+});
+
+audio.addEventListener('loadedmetadata', () => {
+  document.getElementById('duration').textContent = formatTime(audio.duration);
+});
+
+audio.addEventListener('play', updatePlayButtons);
+audio.addEventListener('pause', updatePlayButtons);
+
+progress.addEventListener('input', () => {
+  if (Number.isFinite(audio.duration) && audio.duration > 0) {
+    audio.currentTime = Number(progress.value) / 100 * audio.duration;
+  }
+});
+
+/* =================================
+   START EXPERIENCE
+================================= */
+
+document.getElementById('startButton').addEventListener('click', async () => {
+  const intro = document.getElementById('intro');
+  intro.style.opacity = '0';
+
+  setTimeout(() => { intro.style.display = 'none'; }, 1200);
+
+  /* 4 foto muncul satu per satu lalu mengambang */
+  polaroids.forEach((card, i) => {
+    setTimeout(() => card.classList.add('show'), 500 + i * 350);
+  });
+
+  if (audio.src) {
+    try { await audio.play(); updatePlayButtons(); }
+    catch (err) { console.log('Press play to start music.'); }
+  }
+});
+
+/* =================================
+   BLUE LILY WEBGL ANIMATION
+================================= */
+
+const TAU = Math.PI * 2;
+const canvas = document.getElementById('gl');
+const gl = canvas.getContext('webgl', {
+  antialias: true,
+  alpha: true,
+  premultipliedAlpha: false,
+  preserveDrawingBuffer: true
+});
+
+if (!gl) {
+  alert('WebGL is not supported in this browser.');
+  throw new Error('WebGL unavailable');
+}
+
+let seed = 20261110;
+function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+const rnd = (a, b) => a + rand() * (b - a);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+const LIGHT = norm([-0.35, 0.55, 0.78]);
+const PTS = [], HAIR = [], CONN = [], samples = [];
+
+function put(arr, p, c, v, s, f) { arr.push(...p, ...c, ...v, s, f); }
+
+function frame(center, axis) {
+  const Z = norm(axis);
+  let X = cross([0, 1, 0], Z);
+  if (Math.hypot(...X) < 1e-3) X = [1, 0, 0];
+  X = norm(X);
+  const Y = cross(Z, X);
+  return {
+    pt: p => [
+      center[0] + X[0] * p[0] + Y[0] * p[1] + Z[0] * p[2],
+      center[1] + X[1] * p[0] + Y[1] * p[1] + Z[1] * p[2],
+      center[2] + X[2] * p[0] + Y[2] * p[1] + Z[2] * p[2]
+    ],
+    dir: p => [
+      X[0] * p[0] + Y[0] * p[1] + Z[0] * p[2],
+      X[1] * p[0] + Y[1] * p[1] + Z[1] * p[2],
+      X[2] * p[0] + Y[2] * p[1] + Z[2] * p[2]
+    ]
+  };
+}
+
+/* BLUE PALETTE */
+const C = {
+  crimson: [0.20, 0.48, 0.85],
+  pink: [0.42, 0.68, 1.00],
+  pale: [0.86, 0.95, 1.00],
+  deep: [0.06, 0.22, 0.55],
+  nectar: [0.72, 0.88, 1.00],
+  backPink: [0.32, 0.52, 0.78],
+  backGreen: [0.48, 0.68, 0.82],
+  wiltY: [0.48, 0.65, 0.78],
+  wiltP: [0.30, 0.48, 0.68],
+  leafD: [0.10, 0.26, 0.08],
+  leafL: [0.32, 0.52, 0.18]
+};
+
+function petalSurface(o) {
+  const N = 140;
+  const R = new Float32Array(N + 1);
+  const Zt = new Float32Array(N + 1);
+  const PH = new Float32Array(N + 1);
+  let r = 0.03 * o.L, z = 0;
+
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    const ph = o.phi0 + o.a1 * u + o.a2 * u * u * u;
+    R[i] = r; Zt[i] = z; PH[i] = ph;
+    r += Math.sin(ph) * o.L / N;
+    z += Math.cos(ph) * o.L / N;
+  }
+
+  const ca = Math.cos(o.az), sa = Math.sin(o.az);
+  const width = u => o.W * Math.pow(Math.sin(Math.PI * Math.pow(clamp(u), 0.78)), 0.72);
+
+  function pos(u, v) {
+    const uc = clamp(u);
+    const f = uc * N;
+    const i = Math.min(N - 1, f | 0);
+    const t = f - i;
+    const rr = R[i] + (R[i + 1] - R[i]) * t;
+    const zz = Zt[i] + (Zt[i + 1] - Zt[i]) * t;
+    const ph = PH[i] + (PH[i + 1] - PH[i]) * t;
+    const w = width(uc);
+    const nr = -Math.cos(ph), nz = Math.sin(ph);
+    const tw = o.tw * uc;
+    const ct = Math.cos(tw), st = Math.sin(tw);
+
+    const off = w * (
+      -o.k * v * v
+      + o.ruf * Math.sin(uc * o.fr + o.ph + v * 1.3) * v * v * smooth(.15, .6, uc)
+      + o.ruf * 0.5 * Math.sin(uc * o.fr * 2.3 + o.ph * 2 - v * 2.0) * Math.abs(v) * v * v * uc
+      - .10 * Math.exp(-(v * v) / .02)
+    );
+
+    const sv = v * w;
+    const side = sv * ct - off * st;
+    const n = sv * st + off * ct;
+    const rad = rr + nr * n;
+    const zloc = zz + nz * n;
+    const tang = side + o.bend * uc * uc * o.L;
+
+    return [ca * rad - sa * tang, sa * rad + ca * tang, zloc];
+  }
+
+  function inner(u) {
+    const ph = PH[Math.round(clamp(u) * N)];
+    return [-Math.cos(ph) * ca, -Math.cos(ph) * sa, Math.sin(ph)];
+  }
+
+  return { pos, width, inner };
+}
+
+function petalOpts(L, az, inner, droop) {
+  return {
+    L: L * rnd(.9, 1.06),
+    W: L * (inner ? rnd(.2, .235) : rnd(.15, .18)),
+    az,
+    phi0: droop ? rnd(.05, .25) : rnd(.7, .9),
+    a1: droop ? rnd(.3, .7) : rnd(.9, 1.25),
+    a2: droop ? rnd(.2, 1.2) : rnd(1.2, 2.3),
+    tw: rnd(-1, 1),
+    bend: rnd(-.18, .18),
+    k: rnd(.22, .4),
+    ruf: rnd(.16, .3),
+    fr: rnd(16, 26),
+    ph: rnd(0, TAU)
+  };
+}
+
+function addPetal(fr, o, mode, nPts, nHair) {
+  const S = petalSurface(o);
+  const spots = [];
+
+  if (mode !== 'leaf') {
+    for (let i = 0; i < (mode === 'lily' ? 110 : 40); i++) {
+      spots.push([.07 + .62 * Math.pow(rand(), 1.25), rnd(-.8, .8), rnd(.004, .011) * o.L]);
+    }
+  }
+
+  for (let i = 0; i < nPts; i++) {
+    const u = Math.pow(rand(), .85), v = rnd(-1, 1), av = Math.abs(v);
+    const P = S.pos(u, v), e = .004;
+    const Pu = S.pos(u + e, v), Pv = S.pos(u, v + e);
+
+    let nl = norm(cross(Pu.map((x, j) => x - P[j]), Pv.map((x, j) => x - P[j])));
+    const ni = S.inner(u);
+    if (nl.reduce((s, x, j) => s + x * ni[j], 0) < 0) nl = nl.map(x => -x);
+
+    let n = fr.dir(nl);
+    const W = fr.pt(P);
+    const front = n[2] > 0;
+    if (!front) n = n.map(x => -x);
+
+    let c;
+
+    if (mode === 'leaf') {
+      c = mix3(C.leafD, C.leafL, .25 + .5 * rand() * u);
+    } else if (mode === 'wilt') {
+      c = mix3(C.wiltY, C.wiltP, smooth(.25, .9, av) * .8 + .15 * Math.sin(u * 9 + v * 3));
+      c = mix3(c, C.pale, smooth(.86, 1, av) * .8);
+    } else if (front) {
+      c = mix3(C.crimson, C.pink, smooth(.3, .85, av));
+      if (av < .12 && u > .25) c = mix3(c, C.deep, .35 * (1 - av / .12));
+      c = mix3(c, C.pale, Math.max(smooth(.8, 1, av), smooth(.86, 1, u) * .6));
+      const nect = (1 - smooth(.12, .5, u)) * (1 - smooth(.08, .3 + .2 * (1 - u), av));
+      c = mix3(c, C.nectar, nect);
+    } else {
+      c = mix3(C.backPink, C.backGreen, (1 - smooth(0, .35, av)) * .75);
+      c = mix3(c, C.pale, smooth(.8, 1, av) * .7);
+    }
+
+    if (mode !== 'leaf' && (front || mode === 'wilt')) {
+      const w = S.width(u);
+      for (const sp of spots) {
+        const du = (u - sp[0]) * o.L;
+        const dv = (v - sp[1]) * w;
+        if (du * du * .5 + dv * dv < sp[2] * sp[2]) {
+          c = mix3(c, C.deep, mode === 'lily' ? .9 : .5);
+          break;
+        }
+      }
+    }
+
+    const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+    const sh = (.36 + .8 * diff) * (.55 + .45 * smooth(0, .3, u)) * (.84 + .3 * rand());
+    c = c.map(x => Math.min(1, x * sh * (rand() < .04 ? 1.5 : 1)));
+
+    put(PTS, W, c, [0, 0, 0], rand(), 0);
+    if (i % 14 === 0) samples.push(W);
+  }
+
+  for (let i = 0; i < nHair; i++) {
+    const u = .06 + .94 * Math.pow(rand(), .8);
+    const v = rand() < .5 ? -1 : 1;
+    const P = S.pos(u, v);
+    const Q = S.pos(Math.min(1.02, u + .03 * rnd(-1, 2)), v * 1.3);
+
+    let d = norm(Q.map((x, j) => x - P[j]));
+    d = norm(d.map(x => x + rnd(-.45, .45)));
+
+    const len = o.L * rnd(.025, .075) * (rand() < .08 ? 2.2 : 1);
+    const W = fr.pt(P);
+    const V = fr.dir(d).map(x => x * len);
+    const s = rand();
+
+    put(HAIR, W, [.82, .91, 1], V, s, 0);
+    put(HAIR, W, [.92, .97, 1], V, s, 1);
+  }
+}
+
+function addStamens(fr, L) {
+  const base = rnd(0, TAU);
+
+  for (let i = 0; i < 7; i++) {
+    const pist = i === 6;
+    const a = pist ? rnd(0, TAU) : base + i * TAU / 6 + rnd(-.25, .25);
+    const len = L * (pist ? .78 : rnd(.55, .68));
+    const spread = pist ? .12 : rnd(.28, .42);
+    const ca = Math.cos(a), sa = Math.sin(a);
+
+    const at = t => [ca * spread * len * t * t, sa * spread * len * t * t, len * t * (1 - .15 * t)];
+
+    for (let k = 0; k < 520; k++) {
+      const t = rand(), p = at(t), j = .007 * L;
+      const c = pist ? [.72, .8, .42] : mix3([.8, .86, .36], [.97, .8, .2], t);
+      const sh = rnd(.7, 1.15);
+      put(PTS, fr.pt(p.map(x => x + rnd(-j, j))), c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+    }
+
+    const tip = at(1), t0 = at(.96);
+    const ax = norm(tip.map((x, j) => x - t0[j]));
+    const side = norm(cross(ax, [ca, sa, .3]));
+
+    for (let k = 0; k < (pist ? 160 : 420); k++) {
+      const s = rnd(-1, 1), th = rnd(0, TAU);
+      const rr = (pist ? .022 : .02) * L * Math.sqrt(1 - s * s);
+      const along = pist ? ax : side;
+      const o2 = cross(along, pist ? side : ax);
+      const hl = (pist ? .02 : .075) * L;
+
+      const p = [0, 1, 2].map(q =>
+        tip[q] + along[q] * s * hl +
+        (o2[q] * Math.cos(th) + (pist ? side[q] : ax[q]) * Math.sin(th)) * rr
+      );
+
+      const c = pist ? [.45, .5, .22] : mix3([.55, .2, .05], [.9, .5, .15], rand());
+      put(PTS, fr.pt(p), c, [0, 0, 0], rand(), 0);
+    }
+  }
+}
+
+function addLily(center, axis, L, opts = {}) {
+  const fr = frame(center, axis);
+  const base = rnd(0, TAU);
+  const droop = !!opts.wilt;
+  const n = opts.n || 15000;
+
+  for (let k = 0; k < 2; k++) {
+    for (let i = 0; i < 3; i++) {
+      const az = base + i * TAU / 3 + (k ? TAU / 6 : 0) + rnd(-.12, .12);
+      addPetal(fr, petalOpts(L, az, k === 1, droop), droop ? 'wilt' : 'lily', k ? n : (n * .8 | 0), droop ? 400 : 700);
+    }
+  }
+
+  if (!droop) addStamens(fr, L);
+}
+
+function addLeaf(origin, axis, az, L) {
+  const fr = frame(origin, axis);
+  addPetal(fr, {
+    L, W: L * .13, az,
+    phi0: rnd(.9, 1.3), a1: rnd(.2, .6), a2: rnd(0, .5),
+    tw: rnd(-.5, .5), bend: rnd(-.1, .1),
+    k: .5, ruf: .05, fr: 9, ph: rnd(0, TAU)
+  }, 'leaf', 6500, 160);
+}
+
+function addBud(center, axis, L) {
+  const fr = frame(center, axis);
+
+  for (let i = 0; i < 9000; i++) {
+    const s = rand(), th = rnd(0, TAU), rib = Math.cos(3 * th);
+    const rad = .17 * L * Math.pow(Math.sin(Math.PI * Math.pow(s, .72)), .8) * (1 + .1 * rib);
+    const p = fr.pt([rad * Math.cos(th), rad * Math.sin(th), s * L]);
+
+    let n = fr.dir(norm([Math.cos(th), Math.sin(th), .25 - s * .5]));
+    if (n[2] < 0) n = n.map(x => -x);
+
+    let c = mix3([.28, .46, .14], [.88, .84, .3], smooth(.05, .55, s));
+    if (rib < -.75) c = mix3(c, [.3, .4, .1], .6);
+
+    const sh = (.3 + .8 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2])) * rnd(.85, 1.15);
+    put(PTS, p, c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+    if (i % 14 === 0) samples.push(p);
+  }
+}
+
+function addStem(a, ctrl, b, rad) {
+  for (let i = 0; i < 4200; i++) {
+    const t = rand(), m = 1 - t, th = rnd(0, TAU);
+    const c = [0, 1, 2].map(q => m * m * a[q] + 2 * m * t * ctrl[q] + t * t * b[q]);
+    const n = [Math.cos(th), 0, Math.sin(th)];
+    const p = [c[0] + n[0] * rad, c[1], c[2] + n[2] * rad];
+    const sh = (.25 + .75 * Math.max(0, n[0] * LIGHT[0] + Math.abs(n[2]) * LIGHT[2])) * rnd(.8, 1.15);
+    put(PTS, p, [.22 * sh, .42 * sh, .13 * sh], [0, 0, 0], rand(), 0);
+    if (i % 40 === 0) samples.push(p);
+  }
+}
+
+function buildScene() {
+  const root = [.12, -2.5, -.35];
+
+  const F = [
+    { c: [-.52, .80, 0], a: [-.72, .28, .63], L: 1.15 },
+    { c: [.52, .18, .28], a: [.30, .02, .95], L: 1.2 },
+    { c: [-.60, -.85, .12], a: [-.42, -.5, .75], L: 1.18 }
+  ];
+
+  const wilt = { c: [.78, -.8, -.1], a: [.22, -.95, .2], L: .95 };
+  const bud = { c: [.34, 1.2, -.3], a: [.25, .95, .15], L: .72 };
+
+  for (const f of [...F, wilt, bud]) {
+    const ax = norm(f.a);
+    const back = [f.c[0] - ax[0] * .7, f.c[1] - ax[1] * .7 - .3, f.c[2] - ax[2] * .7];
+    addStem(f.c, back, root, .032);
+  }
+
+  addLeaf([.05, .75, -.3], [.2, .9, .3], .3, .9);
+  addLeaf([.1, -.2, -.3], [-.1, .9, .3], 2.6, .85);
+  addLeaf([.2, -.5, -.35], [.5, .7, .3], 0, .95);
+  addLeaf([.1, -1.4, -.3], [-.5, .6, .4], 3.3, .8);
+  addLeaf([.55, .9, -.4], [.6, .6, .2], .4, .7);
+
+  addBud(bud.c, bud.a, bud.L);
+  addLily(wilt.c, wilt.a, wilt.L, { wilt: true, n: 9000 });
+  for (const f of F) addLily(f.c, f.a, f.L);
+
+  const bins = new Map(), bh = .022;
+
+  samples.forEach((p, i) => {
+    const k = Math.floor(p[1] / bh);
+    if (!bins.has(k)) bins.set(k, []);
+    bins.get(k).push(i);
+  });
+
+  let made = 0, guard = 0;
+
+  while (made < 6000 && guard++ < 200000) {
+    const a = samples[rand() * samples.length | 0];
+    const row = bins.get(Math.floor(a[1] / bh) + (rand() * 3 | 0) - 1);
+    if (!row) continue;
+
+    const b = samples[row[rand() * row.length | 0]];
+    const dx = Math.abs(a[0] - b[0]);
+    if (dx < .25 || dx > 1.3) continue;
+
+    const z = Math.min(a[2], b[2]) - rnd(.2, .5);
+    const g = rnd(.3, .9);
+    const col = [g * .85, g * .95, g];
+
+    put(CONN, [a[0], a[1], z], col, [0, 0, 0], rand(), 0);
+    put(CONN, [b[0], b[1], z], col, [0, 0, 0], rand(), 0);
+    made++;
+  }
+}
+
+buildScene();
+
+/* SHADERS */
+
+const VS = `
+attribute vec3 aPos,aCol,aVec;
+attribute vec2 aSF;
+uniform mat3 uR;
+uniform float uT,uF,uAsp,uPs,uAlpha,uBias,uHair;
+varying vec4 vC;
+
+vec3 flow(vec3 p,float t) {
+ return vec3(
+  sin(p.y*1.9+t*.55)+.6*sin(p.z*3.1+p.x*1.3+t*.37),
+  sin(p.x*2.2+t*.47+1.7)+.6*sin(p.z*2.7-t*.41+p.y*.9),
+  sin(p.x*2.9+p.y*1.1+t*.43)+.6*sin(p.y*2.5-t*.52)
+ );
+}
+
+void main() {
+ float s=aSF.x,tip=aSF.y;
+ vec3 p=aPos;
+ p+=.045*flow(p,uT);
+ p+=.012*flow(p*3.7+4.,uT*1.9);
+
+ p+=.0035*vec3(
+  sin(uT*2.3+s*90.),
+  cos(uT*2.9+s*70.),
+  sin(uT*1.7+s*50.)
+ );
+
+ vec3 hv=aVec*uHair*(.7+.5*sin(uT*1.4+s*40.));
+ hv+=length(aVec)*.4*vec3(
+  sin(uT*2.1+s*61.),
+  cos(uT*1.7+s*47.),
+  sin(uT*1.3+s*29.)
+ );
+
+ p+=tip*hv;
+ vec3 q=uR*p;
+ float w=6.-q.z;
+
+ gl_Position=vec4(
+  q.x*uF/uAsp,
+  (q.y+.22)*uF,
+  (-q.z*.15-uBias)*w,
+  w
+ );
+
+ gl_PointSize=uPs*6./w;
+ vC=vec4(aCol,uAlpha*(1.-.45*tip));
+}
+`;
+
+const FS = `
+precision mediump float;
+varying vec4 vC;
+void main(){gl_FragColor=vC;}
+`;
+
+function shader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+
+const prog = gl.createProgram();
+gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS));
+gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+
+const loc = {}, U = {};
+for (const n of ['aPos', 'aCol', 'aVec', 'aSF']) loc[n] = gl.getAttribLocation(prog, n);
+for (const n of ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair']) U[n] = gl.getUniformLocation(prog, n);
+
+function buffer(arr) {
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+  return { b, n: arr.length / 11 };
+}
+
+const B = { pts: buffer(PTS), hair: buffer(HAIR), conn: buffer(CONN) };
+
+function bind(o) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, o.b);
+  const S = 44;
+  gl.enableVertexAttribArray(loc.aPos); gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, S, 0);
+  gl.enableVertexAttribArray(loc.aCol); gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, S, 12);
+  gl.enableVertexAttribArray(loc.aVec); gl.vertexAttribPointer(loc.aVec, 3, gl.FLOAT, false, S, 24);
+  gl.enableVertexAttribArray(loc.aSF);  gl.vertexAttribPointer(loc.aSF, 2, gl.FLOAT, false, S, 36);
+}
+
+/* ANIMATION */
+
+let W, H, DPR;
+
+function resize() {
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth;
+  H = innerHeight;
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+
+addEventListener('resize', resize);
+resize();
+
+const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+
+addEventListener('pointermove', e => {
+  mouse.tx = e.clientX / W * 2 - 1;
+  mouse.ty = e.clientY / H * 2 - 1;
+});
+
+let paused = false, t = 0, last = performance.now();
+
+addEventListener('keydown', e => {
+  if (e.key === ' ' && !['INPUT', 'BUTTON'].includes(document.activeElement.tagName)) {
+    paused = !paused;
+    e.preventDefault();
+  }
+});
+
+function frameLoop(now) {
+  const dt = Math.min(.05, (now - last) / 1000);
+  last = now;
+  if (!paused) t += dt;
+
+  mouse.x += (mouse.tx - mouse.x) * .05;
+  mouse.y += (mouse.ty - mouse.y) * .05;
+
+  const ay = Math.sin(t * .23) * .10 + mouse.x * .28;
+  const ax = Math.sin(t * .17 + 1) * .04 + mouse.y * .16;
+  const cy = Math.cos(ay), sy = Math.sin(ay);
+  const cx = Math.cos(ax), sx = Math.sin(ax);
+
+  const R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+  const asp = canvas.width / canvas.height;
+
+  /* depthMask harus true SEBELUM clear, kalau tidak depth buffer
+     tidak terhapus dan bunga jadi pecah-pecah */
+  gl.depthMask(true);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+
+  gl.uniformMatrix3fv(U.uR, false, R);
+  gl.uniform1f(U.uT, t);
+  gl.uniform1f(U.uAsp, asp);
+  gl.uniform1f(U.uF, Math.min(6 / 2, 6 * asp / 1.8));
+  gl.uniform1f(U.uPs, Math.max(1.6, Math.min(canvas.height, canvas.width * 1.2) / 900 * 2.5));
+  gl.uniform1f(U.uHair, 1 + .45 * Math.sin(t * .55));
+
+  gl.disable(gl.BLEND);
+  gl.uniform1f(U.uAlpha, 1);
+  gl.uniform1f(U.uBias, 0);
+  bind(B.pts);
+  gl.drawArrays(gl.POINTS, 0, B.pts.n);
+
+  gl.enable(gl.BLEND);
+  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+  gl.depthMask(false);
+
+  gl.uniform1f(U.uAlpha, .2);
+  bind(B.conn);
+  gl.drawArrays(gl.LINES, 0, B.conn.n);
+
+  gl.uniform1f(U.uAlpha, .7);
+  gl.uniform1f(U.uBias, .004);
+  bind(B.hair);
+  gl.drawArrays(gl.LINES, 0, B.hair.n);
+
+  requestAnimationFrame(frameLoop);
+}
+
+requestAnimationFrame(frameLoop);
+</script>
+</body>
+</html>
